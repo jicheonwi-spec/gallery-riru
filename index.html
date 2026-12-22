@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Riru Gallery · 리루 이미지 갤러리</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap row">
+<div class="brand row"><svg width="36" height="36" viewBox="0 0 36 36" fill="none"><rect x="2" y="5" width="26" height="28" rx="8" transform="rotate(-10 2 5)" fill="#8ce1ce"/><rect x="7" y="5" width="28" height="29" rx="8" fill="#008777"/><path d="M12 26l6-7 4 4 3-3 5 6" stroke="white" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="25" cy="14" r="3" fill="white"/></svg>Riru Gallery</div>
+<label class="search row"><i data-icon="search"></i><input type="search" placeholder="작품, 캐릭터, 상황 검색" aria-label="이미지 검색"></label>
+<button id="saved" aria-pressed="false"><i data-icon="heart"></i>즐겨찾기</button>
+</div></header>
+<main class="wrap">
+<section class="filters">
+<label>세계관<select id="world"></select></label>
+<label>캐릭터<select id="character"></select></label>
+<label>의상<select id="outfit"></select></label>
+<label>상황<select id="mood"></select></label>
+<button id="reset"><i data-icon="reset"></i>초기화</button>
+</section>
+<div class="bar row"><h1>전체 이미지</h1><strong id="count" aria-live="polite"></strong>
+<button id="sort"><i data-icon="sort"></i><span>번호순</span></button>
+<div class="modes row"><button aria-label="크게 보기" aria-pressed="true" data-icon="large"></button><button aria-label="작게 보기" aria-pressed="false" data-icon="small"></button></div></div>
+<div id="grid"></div><p id="empty" role="status">이미지를 불러오는 중입니다.</p>
+</main>
+<template id="card"><article>
+<button class="preview"><img loading="lazy" alt=""></button>
+<button class="favorite" data-icon="heart"></button>
+<div class="meta row"><div><div class="name row"><b></b><span></span></div><small></small></div>
+<button class="copy" data-icon="link" title="원본 링크 복사"></button></div>
+</article></template>
+<dialog aria-label="이미지 미리보기">
+<button id="close" data-icon="close" aria-label="닫기"></button>
+<div class="stage"><button id="prev" data-icon="prev" aria-label="이전 이미지"></button><img alt=""><button id="next" data-icon="next" aria-label="다음 이미지"></button></div>
+<div class="details row"><div><h2></h2><small></small></div><a target="_blank" rel="noopener">원본 열기</a><button id="copy"><i data-icon="link"></i>링크 복사</button></div>
+<input id="url" aria-label="원본 주소" readonly>
+</dialog>
+<div id="notice" role="status" popover="manual"></div>
+</body></html>
