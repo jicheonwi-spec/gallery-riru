@@ -152,5 +152,10 @@ modes.forEach((button,i)=>button.onclick=()=>{
 })
 fetch('gallery.json').then(r=>r.json()).then(rows=>{
   data=rows.map(parse)
+  // Keep favorites saved before the character and outfit folders were renamed.
+  for(const item of data){
+    const oldPath=item.path.replace('photo/simdaeun/c1/d1/','photo/simdaeun/1/1/')
+    if(oldPath!==item.path && favorites.delete(oldPath)) favorites.add(item.path)
+  }
   render()
 }).catch(()=>$('#empty').textContent='이미지 목록을 불러오지 못했습니다. 새로고침해 주세요.')
