@@ -8,6 +8,7 @@ out.mkdir(exist_ok=True)
 for file in ["index.html", "style.css", "app.js"]:
     shutil.copy(file, out)
 items = []
+labels = json.loads(Path("labels.json").read_text(encoding="utf-8"))
 for path in sorted(Path("photo").glob("*/*/*/*")):
     if path.suffix.lower() not in {".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif"}:
         continue
@@ -27,6 +28,9 @@ for path in sorted(Path("photo").glob("*/*/*/*")):
     except (OSError, ValueError) as error:
         print(path, error)
         thumb, width, height = path.as_posix(), 0, 0
-    items.append([path.as_posix(), thumb, width, height])
+    _, world, char, outfit, _ = path.parts
+    profile = labels.get(world, {}).get(char, {})
+    clothing = profile.get(outfit, {"d1": "기본의상", "d2": "교복"}.get(outfit, ""))
+    items.append([path.as_posix(), thumb, width, height, profile.get("name", ""), clothing])
 (out / "gallery.json").write_text(json.dumps(items, ensure_ascii=False), encoding="utf-8")
 print(len(items), "images")

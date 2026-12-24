@@ -73,3 +73,23 @@ select{height:40px;margin-top:4px}
 }
 [hidden]{display:none!important}
 
+#back{color:var(--teal);margin:-12px 0 10px;padding-left:0}
+.profile{display:block;min-width:0;overflow:hidden;text-align:left;border-radius:17px;padding:0;background:white;border:1px solid var(--line);box-shadow:0 3px 8px #17393904;transition:.18s}
+.profile:hover{border-color:#70beaf;box-shadow:0 6px 18px #17393913;background:white}
+.profile img{display:block;width:100%;aspect-ratio:1;object-fit:contain;background:linear-gradient(155deg,#f4fbfa,#deeeed)}
+.profile:nth-child(3n+2) img{background:linear-gradient(155deg,#faf8ff,#eae6f4)}
+.profile:nth-child(3n) img{background:linear-gradient(155deg,#fffcf6,#f6ece2)}
+.identity{display:block;padding:15px}
+.identity small{font-weight:500}
+.meta small,.profile .name span,.profile small,.details small{white-space:normal;overflow-wrap:anywhere;word-break:keep-all}
+.meta small,.details small{line-height:1.6}
+@media(max-width:740px){
+  .identity{padding:11px 8px}
+  .profile small{font-size:11px}
+  .bar{flex-wrap:wrap}
+  .bar h1{font-size:17px;max-width:calc(100% - 46px)}
+  #back{margin:0 0 8px}
+  #grid.dense.profiles{--cols:2}
+  #grid.dense.profiles .profile img{aspect-ratio:1.45}
+  .dense .meta small{display:block;font-size:11px}
+}

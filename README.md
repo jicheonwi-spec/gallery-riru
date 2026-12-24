@@ -22,3 +22,7 @@ GitHub Actions가 폴더를 읽어 필터와 목록을 갱신하고 별도의 We
 ## 로컬 확인
 
 Python 3.12와 Pillow를 준비한 뒤 `python build.py`와 `python -m http.server --directory dist`를 순서대로 실행합니다.
+
+## 캐릭터와 의상 표시
+
+첫 화면에서 캐릭터를 선택하면 해당 캐릭터의 모든 이미지가 열립니다. 대표 이미지는 기본 의상의 1.png입니다. 캐릭터와 의상 이름은 labels.json에서 작품과 캐릭터별로 관리합니다. d1은 기본의상, d2는 교복입니다. 이름만 변경하면 원본 링크는 유지됩니다.

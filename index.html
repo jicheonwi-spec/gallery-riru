@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Riru Gallery · 리루 이미지 갤러리</title>
-<link rel="stylesheet" href="style.css?v=2">
-<script defer src="app.js?v=2"></script>
+<link rel="stylesheet" href="style.css?v=3">
+<script defer src="app.js?v=3"></script>
 </head>
 <body>
 <header><div class="wrap row">
@@ -21,11 +21,16 @@
 <label>상황<select id="mood"></select></label>
 <button id="reset"><i data-icon="reset"></i>초기화</button>
 </section>
-<div class="bar row"><h1>전체 이미지</h1><strong id="count" aria-live="polite"></strong>
+<button id="back" hidden><i data-icon="prev"></i>전체 캐릭터</button>
+<div class="bar row"><h1>전체 캐릭터</h1><strong id="count" aria-live="polite"></strong>
 <button id="sort"><i data-icon="sort"></i><span>번호순</span></button>
 <div class="modes row"><button aria-label="크게 보기" aria-pressed="true" data-icon="large"></button><button aria-label="작게 보기" aria-pressed="false" data-icon="small"></button></div></div>
 <div id="grid"></div><p id="empty" role="status">이미지를 불러오는 중입니다.</p>
 </main>
+<template id="profile"><button class="profile">
+<img loading="lazy" alt="">
+<span class="identity"><span class="name row"><b></b><span></span></span>
+<small></small></span></button></template>
 <template id="card"><article>
 <button class="preview"><img loading="lazy" alt=""></button>
 <button class="favorite" data-icon="heart"></button>

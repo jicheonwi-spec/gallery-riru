@@ -25,12 +25,16 @@ const filters=[...document.querySelectorAll('select')]
 const search=$('input[type=search]'), grid=$('#grid'), modal=$('dialog')
 const collator=new Intl.Collator('ko',{numeric:true})
 const url=path=>new URL(path.split('/').map(encodeURIComponent).join('/'),document.baseURI).href
-function parse([path,thumb,w,h]){
+function parse([path,thumb,w,h,name="",clothing=""]){
   const [,world,char,outfit,file]=path.split('/')
   const num=file.replace(/\.[^.]+$/,'')
   const title=names[Number(num)-1] || num
-  const info=world+' / 캐릭터 '+char+' / 의상 '+outfit
-  return {path,src:url(path),thumb:url(thumb),w,h,num,title,info,keys:[world,char,outfit,num]}
+  const person=[char,name].filter(Boolean).join(' ')
+  const dress=[outfit,clothing].filter(Boolean).join(' ')
+  const info=[world,person,dress].join(' / ')
+  const id=world+'/'+char
+  return {path,src:url(path),thumb:url(thumb),w,h,num,title,info,world,char,name,person,dress,id,
+    keys:[world,id,dress,num]}
 }
 let data=[],results=[],reverse=false,onlySaved=false,current=0,timer
 let favorites=new Set()
@@ -78,29 +82,68 @@ function card(item,index){
   return el
 }
 const normalize=s=>s.toLowerCase().replace(/\s/g,'')
+function profileCard(items){
+  const x=items[0]
+  const el=$('#profile').content.firstElementChild.cloneNode(true)
+  el.querySelector('img').src=x.thumb
+  el.querySelector('b').textContent=x.char
+  el.querySelector('.name span').textContent=x.name||'캐릭터'
+  el.querySelector('small').textContent=x.world+' · 의상 '+new Set(items.map(y=>y.dress)).size+'종 · '+items.length+'장'
+  el.onclick=()=>{
+    filters[0].value=x.world
+    filters[1].value=x.id
+    search.value=''
+    render()
+    window.scrollTo(0,0)
+  }
+  return el
+}
 function render(){
   let list=data
   filters.forEach((select,i)=>{
     const old=select.value
-    const values=[...new Set(list.map(x=>x.keys[i]))].sort(collator.compare)
-    select.replaceChildren(new Option(['전체 세계관','전체 캐릭터','전체 의상','전체 상황'][i],''))
-    for(const v of values){
-      const text=[v,'캐릭터 '+v,'의상 '+v,names[+v-1]?v+' · '+names[+v-1]:v][i]
-      select.add(new Option(text,v))
+    const options=new Map()
+    for(const x of list){
+      const v=x.keys[i]
+      const label=[x.world,x.person+(filters[0].value?'':' · '+x.world),x.dress,
+        names[+v-1]?v+' · '+names[+v-1]:v][i]
+      options.set(v,label)
     }
-    if(values.includes(old)){
+    select.replaceChildren(new Option(['전체 세계관','전체 캐릭터','전체 의상','전체 상황'][i],''))
+    for(const v of [...options.keys()].sort(collator.compare))select.add(new Option(options.get(v),v))
+    if(options.has(old)){
       select.value=old
       list=list.filter(x=>x.keys[i]===old)
     }
   })
   const q=normalize(search.value)
-  results=list.filter(x=>(!onlySaved||favorites.has(x.path))&&normalize(x.info+x.path+x.title).includes(q))
-  results.sort((a,b)=>(reverse?-1:1)*collator.compare(a.num,b.num)||collator.compare(a.path,b.path))
-  $('h1').textContent=onlySaved?'즐겨찾기':q||filters.some(x=>x.value)?'검색 결과':'전체 이미지'
-  $('#count').textContent=results.length
-  $('#empty').hidden=!!results.length
+  const browsing=!onlySaved&&!filters.slice(1).some(f=>f.value)
+  const profiles=browsing&&(!q||list.some(x=>normalize(x.world+x.person).includes(q)))
+  const factor=reverse?-1:1
+  $('#back').hidden=profiles
+  grid.classList.toggle('profiles',profiles)
+  let cards
+  if(profiles){
+    const groups=new Map()
+    for(const x of list){
+      if(!normalize(x.world+x.person).includes(q))continue
+      if(!groups.has(x.id))groups.set(x.id,[])
+      groups.get(x.id).push(x)
+    }
+    const ordered=[...groups.values()].sort((a,b)=>factor*collator.compare(a[0].id,b[0].id))
+    for(const group of ordered)group.sort((a,b)=>collator.compare(a.path,b.path))
+    cards=ordered.map(profileCard)
+    $('h1').textContent='전체 캐릭터'
+  }else{
+    results=list.filter(x=>(!onlySaved||favorites.has(x.path))&&normalize(x.info+x.path+x.title).includes(q))
+    results.sort((a,b)=>factor*collator.compare(a.num,b.num)||collator.compare(a.path,b.path))
+    cards=results.map(card)
+    $('h1').textContent=onlySaved?'즐겨찾기':filters[1].value?list[0].person:'검색 결과'
+  }
+  $('#count').textContent=cards.length
+  $('#empty').hidden=!!cards.length
   $('#empty').textContent=onlySaved&&!favorites.size?'이미지의 하트를 눌러 즐겨찾기에 추가하세요.':'조건에 맞는 이미지가 없습니다.'
-  grid.replaceChildren(...results.map(card))
+  grid.replaceChildren(...cards)
 }
 function show(i){
   current=(i+results.length)%results.length
@@ -133,7 +176,7 @@ $('#saved').onclick=()=>{
   $('#saved').setAttribute('aria-pressed',onlySaved)
   render()
 }
-$('#reset').onclick=()=>{
+$('#back').onclick=$('#reset').onclick=()=>{
   filters.forEach(s=>s.value='')
   search.value=''
   onlySaved=false
@@ -150,7 +193,7 @@ modes.forEach((button,i)=>button.onclick=()=>{
   grid.classList.toggle('dense',i===1)
   modes.forEach(b=>b.setAttribute('aria-pressed',b===button))
 })
-fetch('gallery.json').then(r=>r.json()).then(rows=>{
+fetch('gallery.json?v=3',{cache:'no-cache'}).then(r=>r.json()).then(rows=>{
   data=rows.map(parse)
   // Keep favorites saved before the character and outfit folders were renamed.
   for(const item of data){
