@@ -20,7 +20,7 @@ function draw(root){
 }
 draw(document)
 draw($('#card').content)
-const names='기본대화|살짝웃음|활짝웃음|화남|짜증|놀람|슬픔|의심|고민|어이없음|부끄럼|수줍은미소|설렘|질투|메롱|새침|유혹|사랑에 빠짐|감동|공포'.split('|')
+const names='기본대화|살짝웃음|활짝웃음|화남|짜증|놀람|슬픔|의심|고민|어이없음|부끄럼|수줍은미소|설렘|질투|메롱|새침|유혹|사랑에 빠짐|감동|공포|키스'.split('|')
 const filters=[...document.querySelectorAll('select')]
 const search=$('input[type=search]'), grid=$('#grid'), modal=$('dialog')
 const collator=new Intl.Collator('ko',{numeric:true})
@@ -200,7 +200,7 @@ modes.forEach((button,i)=>button.onclick=()=>{
   grid.classList.toggle('dense',i===1)
   modes.forEach(b=>b.setAttribute('aria-pressed',b===button))
 })
-fetch('gallery.json?v=4',{cache:'no-cache'}).then(r=>r.json()).then(rows=>{
+fetch('gallery.json?v=5',{cache:'no-cache'}).then(r=>r.json()).then(rows=>{
   data=rows.map(parse)
   // Keep favorites saved before the character and outfit folders were renamed.
   for(const item of data){
