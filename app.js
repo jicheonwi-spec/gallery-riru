@@ -38,7 +38,14 @@ function parse([path,thumb,w,h,name="",clothing=""]){
 }
 let data=[],results=[],reverse=false,onlySaved=false,current=0,timer
 let favorites=new Set()
-try{favorites=new Set(JSON.parse(localStorage.getItem('riru.gallery.favs')||'[]'))}catch{}
+const favoritesKey='riru.gallery.favs.v2'
+try{
+  const saved=localStorage.getItem(favoritesKey)
+  // Only the legacy list uses c14 for John.
+  favorites=new Set(saved!==null ? JSON.parse(saved) :
+    JSON.parse(localStorage.getItem('riru.gallery.favs')||'[]').map(path=>
+      path.replace(/^photo\/etra\/c14\//,'photo/etra/c15/')))
+}catch{}
 function toast(msg){
   const el=$('#notice')
   el.textContent=msg
@@ -73,7 +80,7 @@ function card(item,index){
   fav.onclick=()=>{
     if(favorites.has(item.path)) favorites.delete(item.path)
     else favorites.add(item.path)
-    try{localStorage.setItem('riru.gallery.favs',JSON.stringify([...favorites]))}catch{toast('이 창에서만 즐겨찾기가 유지됩니다')}
+    try{localStorage.setItem(favoritesKey,JSON.stringify([...favorites]))}catch{toast('이 창에서만 즐겨찾기가 유지됩니다')}
     fav.setAttribute('aria-pressed',favorites.has(item.path))
     if(onlySaved) render()
   }
@@ -193,7 +200,7 @@ modes.forEach((button,i)=>button.onclick=()=>{
   grid.classList.toggle('dense',i===1)
   modes.forEach(b=>b.setAttribute('aria-pressed',b===button))
 })
-fetch('gallery.json?v=3',{cache:'no-cache'}).then(r=>r.json()).then(rows=>{
+fetch('gallery.json?v=4',{cache:'no-cache'}).then(r=>r.json()).then(rows=>{
   data=rows.map(parse)
   // Keep favorites saved before the character and outfit folders were renamed.
   for(const item of data){
